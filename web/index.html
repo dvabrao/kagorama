@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,interactive-widget=resizes-content">
 <title>Kagorama</title>
 
 <style>
@@ -88,7 +88,7 @@ input.name:focus{border-color:var(--te)}
 #stage.tab .tile .cont{font-size:14px;padding:10px}
 .foot{text-align:center}
 /* menu cabe numa tela só: a grade ocupa o espaço que sobra e os ícones se ajustam */
-#ovMenu{padding:8px 10px 6px}
+#ovMenu{padding:8px 10px calc(14px + env(safe-area-inset-bottom,0px))}
 #ovMenu .wrap{height:100%;display:flex;flex-direction:column}
 #ovMenu .top h1{font-size:18px;margin:2px 0}
 #ovMenu .ib{width:38px;height:36px;font-size:16px}
@@ -131,7 +131,7 @@ input.name:focus{border-color:var(--te)}
       <div class="tools"><button class="ib" id="sndBtn" aria-label="Som"></button><button class="ib" id="cfgBtn" aria-label="Ajustes">⚙</button></div></div>
     <div class="cfg" id="cfg" hidden>
       <div class="row"><label class="lbl" for="pname">Jogador</label><input class="name" id="pname" maxlength="16" autocomplete="off"></div>
-      <div class="row"><label class="lbl">Tela</label><div class="seg orient"></div><button class="btn sm" id="fsBtn">⛶ Tela cheia</button></div>
+      <div class="row"><button class="btn sm" id="fsBtn">⛶ Tela cheia</button></div>
       <div class="row"><label class="lbl">Controles na tela</label><div class="seg" id="padSeg"><button data-v="0">Desligado</button><button data-v="1">Ligado</button></div></div>
     </div>
     <div class="tiles" id="cards"></div>
@@ -140,7 +140,6 @@ input.name:focus{border-color:var(--te)}
 
   <div class="ov" id="ovPause"><div class="wrap center">
     <div class="big">PAUSA</div>
-    <div class="row"><label class="lbl">Tela</label><div class="seg orient"></div></div>
     <div class="stack">
       <button class="btn go" data-p="resume">▶ Continuar</button>
       <button class="btn" data-p="save">💾 Salvar progresso</button>
@@ -175,7 +174,7 @@ const S={name:'Jogador',orient:'auto',sound:true,vol:3,saves:{},scores:{},update
 function lsGet(){try{const t=localStorage.getItem(LS)||localStorage.getItem('dva-fliperama-v1');if(t)Object.assign(S,JSON.parse(t));}catch(e){}
   delete S.saves.rocks;delete S.scores.rocks;S.seen=S.seen||{};}
 function lsSet(){try{localStorage.setItem(LS,JSON.stringify(S));}catch(e){}}
-lsGet();if(S.vol==null)S.vol=S.sound===false?0:3;
+lsGet();S.orient='auto';if(S.vol==null)S.vol=S.sound===false?0:3;
 let dbRef=null, cloudTimer=null, cloudOk=false;
 function persist(){
   S.updated=Date.now(); lsSet();
@@ -254,7 +253,7 @@ function killLoops(){for(const k in loops){try{loops[k].s.stop();}catch(e){}dele
 function layout(){
   SW=window.innerWidth; SH=window.innerHeight;
   const phys=SW>=SH;
-  const want=S.orient==='auto'?phys:S.orient==='landscape';
+  const want=phys; // sempre conforme a posição do aparelho
   rot=want!==phys; isLand=want;
   const w=rot?SH:SW, h=rot?SW:SH;
   stage.style.width=w+'px'; stage.style.height=h+'px';
@@ -1458,7 +1457,7 @@ function fitMenu(){
   const t=$('#cards');if(!t||!$('#ovMenu').classList.contains('on'))return;
   const cols=getComputedStyle(t).gridTemplateColumns.split(' ').length||2,rows=Math.ceil(t.children.length/cols);
   const gap=8,tileH=(t.clientHeight-(rows-1)*gap)/rows,tab=stage.classList.contains('tab');
-  const ic=clamp(Math.floor(tileH-(tab?84:72)),24,tab?110:80);
+  const ic=clamp(Math.floor(tileH-(tab?90:80)),24,tab?96:64);
   t.style.setProperty('--ic',ic+'px');
 }
 window.addEventListener('resize',()=>setTimeout(fitMenu,60));
