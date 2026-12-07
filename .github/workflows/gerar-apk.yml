@@ -27,24 +27,25 @@ jobs:
         run: |
           mkdir -p android/app/src/main/assets/www
           cp -r web/. android/app/src/main/assets/www/
+          sed -i "s/__APP_VERSION__/1.0.${{ github.run_number }}/g" android/app/src/main/assets/www/index.html
 
       - name: Compilar o APK
         run: gradle -p android assembleRelease --no-daemon --stacktrace
 
       - name: Renomear
-        run: cp android/app/build/outputs/apk/release/app-release.apk Kagorama.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk Kagorama-v1.0.${{ github.run_number }}.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Kagorama-apk
-          path: Kagorama.apk
+          name: Kagorama-v1.0.${{ github.run_number }}
+          path: Kagorama-v1.0.${{ github.run_number }}.apk
 
       - name: Publicar em Releases
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Kagorama v1.0.${{ github.run_number }}
-          files: Kagorama.apk
+          files: Kagorama-v1.0.${{ github.run_number }}.apk
           body: |
-            Toque em **Kagorama.apk** abaixo para baixar e instalar no Android (celular ou tablet).
+            Toque em **Kagorama-v1.0.${{ github.run_number }}.apk** abaixo para baixar e instalar no Android (celular ou tablet).
             Se o Android pedir, permita "instalar apps desconhecidos" para o navegador.
